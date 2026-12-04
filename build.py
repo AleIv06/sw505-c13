@@ -1,5 +1,7 @@
+﻿import shutil
 import subprocess
 import sys
+
 
 def run_step(description, command):
     print(f"\n=== {description} ===")
@@ -8,7 +10,11 @@ def run_step(description, command):
         print(f"ERROR en: {description}")
         sys.exit(result.returncode)
 
+
 if __name__ == "__main__":
-    run_step("1. Instalando dependencias", [sys.executable, "-m", "pip", "install", "pytest"])
+    run_step("1. Instalando dependencias", [sys.executable, "-m", "pip", "install", "pytest", "flake8"])
     run_step("2. Ejecutando pruebas unitarias", [sys.executable, "-m", "pytest", "-v"])
-    print("\n[OK] Build completado exitosamente.")
+    run_step("3. Ejecutando análisis estático", [sys.executable, "-m", "flake8", "src", "tests", "build.py"])
+    run_step("4. Generando documentación", [sys.executable, "-m", "pydoc", "-w", "src.calculadora"])
+    shutil.move("src.calculadora.html", "docs/calculadora.html")
+    print("\n[OK] Ciclo de construcción completado exitosamente.")
